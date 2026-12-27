@@ -12,7 +12,7 @@
 
 # Since this is for test purposes, be sure this matches what the tz (or tzdata)
 # libraries use or you'll get discrepancies that are ok.
-TZDB_VERSION=2022f
+TZDB_VERSION=2026d
 TZDB_NAME=tzdb-$(TZDB_VERSION)
 TZDB_FILENAME=$(TZDB_NAME).tar.lz
 TZDB_URL=https://data.iana.org/time-zones/releases/$(TZDB_FILENAME)
@@ -70,9 +70,19 @@ $(TZDB_DIR)/version.h: $(TZDB_DIR)/version
 		>$@.out
 	mv $@.out $@
 
+$(TZDB_DIR)/tzdir.h: $(TZDB_DIR)
+	printf '%s\n' >$@.out \
+		'#ifndef TZDEFAULT' \
+		'# define TZDEFAULT "/etc/localtime" /* default zone */' \
+		'#endif' \
+		'#ifndef TZDIR' \
+		'# define TZDIR "/usr/share/zoneinfo" /* TZif directory */' \
+		'#endif'
+	mv $@.out $@
+
 ### End copied definitions
 
-$(TZDB_DIR)/zic: $(TZDB_DIR) $(TZDB_DIR)/zic.c $(TZDB_DIR)/version.h
+$(TZDB_DIR)/zic: $(TZDB_DIR) $(TZDB_DIR)/zic.c $(TZDB_DIR)/version.h $(TZDB_DIR)/tzdir.h
 	@echo " HOSTCC $(notdir $@)"
 	$(CC_FOR_BUILD) $(CFLAGS) -o $@ $(TZDB_DIR)/zic.c
 
